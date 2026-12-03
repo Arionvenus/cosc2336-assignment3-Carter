@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Dispatch.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">RapidResponse Dispatch System</a> &gt; <a href="index.source.html" class="el_package">edu.epcc.cosc2336</a> &gt; <span class="el_source">Dispatch.java</span></div><h1>Dispatch.java</h1><pre class="source lang-java linenums">package edu.epcc.cosc2336;
+
+import java.util.Locale;
+
+import edu.epcc.cosc2336.ds.CallQueue;
+import edu.epcc.cosc2336.ds.RoadNetwork;
+import edu.epcc.cosc2336.ds.UnitTable;
+import edu.epcc.cosc2336.impl.CallQueueImpl;
+import edu.epcc.cosc2336.impl.RoadNetworkImpl;
+import edu.epcc.cosc2336.impl.UnitTableImpl;
+import edu.epcc.cosc2336.io.CsvLoader;
+import edu.epcc.cosc2336.model.Call;
+import edu.epcc.cosc2336.model.Route;
+import edu.epcc.cosc2336.model.Unit;
+import edu.epcc.cosc2336.model.UnitStatus;
+
+/**
+ * RapidResponse dispatch driver (Part B4).
+ *
+ * Usage: java -cp target/classes edu.epcc.cosc2336.Dispatch -&gt; defaults:
+ * data/roads.csv data/units.csv data/calls.csv
+ *
+ * java -cp target/classes edu.epcc.cosc2336.Dispatch \ data/roads.csv
+ * data/units.csv data/calls_small.csv
+ *
+ * Output format (one line per dispatched call, printed to stdout):
+ *
+ * CALL=&lt;call_id&gt; UNIT=&lt;unit_id&gt; ROUTE=&lt;n1-&gt;n2-&gt;...-&gt;nK&gt;
+ * TIME=&lt;min to 2 decimals&gt;
+ *
+ * If no reachable available unit exists for a call, print:
+ *
+ * CALL=&lt;call_id&gt; UNIT=NONE ROUTE= TIME=
+ */
+<span class="nc" id="L35">public class Dispatch {</span>
+
+    public static void main(String[] args) {
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        String roadsPath = args.length &gt; 0 ? args[0] : &quot;data/roads.csv&quot;;</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        String unitsPath = args.length &gt; 1 ? args[1] : &quot;data/units.csv&quot;;</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        String callsPath = args.length &gt; 2 ? args[2] : &quot;data/calls.csv&quot;;</span>
+
+<span class="fc" id="L42">        CallQueue queue = new CallQueueImpl();</span>
+<span class="fc" id="L43">        UnitTable units = new UnitTableImpl();</span>
+<span class="fc" id="L44">        RoadNetwork roads = new RoadNetworkImpl();</span>
+
+        try {
+<span class="fc" id="L47">            CsvLoader.loadRoads(roadsPath, roads);</span>
+<span class="fc" id="L48">            CsvLoader.loadUnits(unitsPath, units);</span>
+<span class="fc" id="L49">            CsvLoader.loadCalls(callsPath, queue);</span>
+<span class="nc" id="L50">        } catch (Exception e) {</span>
+<span class="nc" id="L51">            System.err.println(&quot;Could not load input: &quot; + e.getMessage());</span>
+<span class="nc" id="L52">            System.exit(1);</span>
+<span class="fc" id="L53">        }</span>
+
+        // TODO (B4): implement the dispatch loop described in the assignment PDF.
+        // Use the three data structures above; the required output format is
+        // documented in this class's Javadoc.
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        while (!queue.empty()) {</span>
+<span class="fc" id="L59">            Call call = queue.pop();</span>
+
+<span class="fc" id="L61">            Unit bestUnit = null;</span>
+
+<span class="fc" id="L63">            Route bestRoute = null;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (Unit unit : units.all()) {</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                if (unit.getStatus() != UnitStatus.AVAILABLE) {</span>
+<span class="fc" id="L66">                    continue;</span>
+                }
+
+<span class="fc" id="L69">                Route route = roads.shortestPath(</span>
+<span class="fc" id="L70">                        unit.getStationNode(),</span>
+<span class="fc" id="L71">                        call.getLocationNode()</span>
+                );
+
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">                if (route.isReachable()) {</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">                    if (bestRoute == null</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                            || route.getTotalMinutes() &lt; bestRoute.getTotalMinutes()) {</span>
+<span class="fc" id="L77">                        bestUnit = unit;</span>
+<span class="fc" id="L78">                        bestRoute = route;</span>
+                    }
+                }
+<span class="fc" id="L81">            }</span>
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">            if (bestUnit == null || bestRoute== null) {</span>
+<span class="fc" id="L83">                System.out.println(&quot;CALL=&quot; + call.getId()</span>
+                        + &quot; UNIT=NONE ROUTE= TIME=&quot;);
+<span class="fc" id="L85">                continue;</span>
+            }
+
+<span class="fc" id="L88">            units.updateStatus(bestUnit.getId(), UnitStatus.EN_ROUTE);</span>
+
+<span class="fc" id="L90">            StringBuilder routeText = new StringBuilder();</span>
+
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            for (int node : bestRoute.getPath()) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                if (routeText.length() &gt; 0) {</span>
+<span class="fc" id="L94">                    routeText.append(&quot;-&gt;&quot;);</span>
+                }
+
+<span class="fc" id="L97">                routeText.append(node);</span>
+<span class="fc" id="L98">            }</span>
+
+<span class="fc" id="L100">            System.out.printf(Locale.US,</span>
+                    &quot;CALL=%s UNIT=%s ROUTE=%s TIME=%.2f%n&quot;,
+<span class="fc" id="L102">                    call.getId(),</span>
+<span class="fc" id="L103">                    bestUnit.getId(),</span>
+<span class="fc" id="L104">                    routeText.toString(),</span>
+<span class="fc" id="L105">                    bestRoute.getTotalMinutes());</span>
+<span class="fc" id="L106">        }</span>
+<span class="fc" id="L107">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

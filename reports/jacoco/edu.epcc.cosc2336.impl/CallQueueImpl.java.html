@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CallQueueImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">RapidResponse Dispatch System</a> &gt; <a href="index.source.html" class="el_package">edu.epcc.cosc2336.impl</a> &gt; <span class="el_source">CallQueueImpl.java</span></div><h1>CallQueueImpl.java</h1><pre class="source lang-java linenums">package edu.epcc.cosc2336.impl;
+
+import java.util.ArrayList;
+import java.util.NoSuchElementException;
+
+import edu.epcc.cosc2336.ds.CallQueue;
+import edu.epcc.cosc2336.model.Call;
+
+/**
+ * TODO (Part B3): implement a binary max-heap of Call.
+ *
+ * Priority rules (highest first):
+ *   - higher severity wins;
+ *   - equal severity: earlier arrival time wins.
+ *   The arrival time is stored as &quot;HH:MM:SS&quot; — plain String compare works.
+ *
+ * Suggested fields:
+ *   private final ArrayList&lt;Call&gt; heap = new ArrayList&lt;&gt;();
+ *     (index 0 is the root)
+ *
+ * Suggested private helpers:
+ *   int parent(int i)   { return (i - 1) / 2; }
+ *   int left(int i)     { return 2 * i + 1; }
+ *   int right(int i)    { return 2 * i + 2; }
+ *   void siftUp(int i)
+ *   void siftDown(int i)
+ *   int compare(Call a, Call b)   // returns positive if 'a' has higher priority
+ *
+ * Testing hints (Part C1):
+ *   - pop() on an empty queue should throw (document which exception).
+ *   - Equal-severity calls must come out in arrival order.
+ *   - Push 10,000 random calls; pop them all; the sequence must be
+ *     non-increasing in priority.
+ */
+<span class="fc" id="L35">public class CallQueueImpl implements CallQueue {</span>
+<span class="fc" id="L36">    private final ArrayList&lt;Call&gt; heap = new ArrayList&lt;&gt;();</span>
+    private int parent(int i) {
+<span class="fc" id="L38">            return (i - 1) / 2;</span>
+        }
+
+        private int left(int i) {
+<span class="fc" id="L42">            return 2 * i + 1;</span>
+        }
+
+        private int right(int i) {
+<span class="fc" id="L46">            return 2 * i + 2;</span>
+        }
+
+        private void swap(int i, int j) {
+<span class="fc" id="L50">            Call temp = heap.get(i);</span>
+<span class="fc" id="L51">            heap.set(i, heap.get(j));</span>
+<span class="fc" id="L52">            heap.set(j, temp);</span>
+<span class="fc" id="L53">        }</span>
+
+        private int compare(Call a, Call b) {
+<span class="fc" id="L56">            int severity = Integer.compare(a.getSeverity(), b.getSeverity());</span>
+
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (severity != 0) {</span>
+<span class="fc" id="L59">                return severity;</span>
+            }
+
+<span class="fc" id="L62">            return b.getArrivalTime().compareTo(a.getArrivalTime());</span>
+        }
+
+        private void siftUp(int i) {
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            while (i &gt; 0) {</span>
+<span class="fc" id="L67">                int p = parent(i);</span>
+
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                if (compare(heap.get(i), heap.get(p)) &lt;= 0) {</span>
+<span class="fc" id="L70">                    break;</span>
+                }
+
+<span class="fc" id="L73">                swap(i, p);</span>
+<span class="fc" id="L74">                i = p;</span>
+<span class="fc" id="L75">            }</span>
+<span class="fc" id="L76">        }</span>
+
+        private void siftDown(int i) {
+            while (true) {
+<span class="fc" id="L80">                int l = left(i);</span>
+<span class="fc" id="L81">                int r = right(i);</span>
+<span class="fc" id="L82">                int largest = i;</span>
+
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                if (l &lt; heap.size() &amp;&amp;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                    compare(heap.get(l), heap.get(largest)) &gt; 0) {</span>
+<span class="fc" id="L86">                    largest = l;</span>
+                }
+
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                if (r &lt; heap.size() &amp;&amp;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                    compare(heap.get(r), heap.get(largest)) &gt; 0) {</span>
+<span class="fc" id="L91">                    largest = r;</span>
+                }
+
+<span class="fc bfc" id="L94" title="All 2 branches covered.">                if (largest == i) {</span>
+<span class="fc" id="L95">                    break;</span>
+                }
+
+<span class="fc" id="L98">                swap(i, largest);</span>
+<span class="fc" id="L99">                i = largest;</span>
+<span class="fc" id="L100">            }</span>
+<span class="fc" id="L101">        }</span>
+
+        @Override
+        public void push(Call call) {
+<span class="fc" id="L105">            heap.add(call);</span>
+<span class="fc" id="L106">            siftUp(heap.size() - 1);</span>
+<span class="fc" id="L107">        }</span>
+        
+        @Override
+        public Call pop() {
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (empty()) {</span>
+<span class="fc" id="L112">                throw new NoSuchElementException(&quot;Queue is empty&quot;);</span>
+            }
+
+<span class="fc" id="L115">            Call highest = heap.get(0);</span>
+<span class="fc" id="L116">            Call last = heap.remove(heap.size() - 1);</span>
+
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            if (!empty()) {</span>
+<span class="fc" id="L119">                heap.set(0, last);</span>
+<span class="fc" id="L120">                siftDown(0);</span>
+            }
+
+<span class="fc" id="L123">            return highest;</span>
+        }
+
+        @Override
+        public Call peek() {
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (empty()) {</span>
+<span class="nc" id="L129">                throw new NoSuchElementException(&quot;Queue is empty&quot;);</span>
+            }
+
+<span class="fc" id="L132">                return heap.get(0);</span>
+        }
+
+
+        @Override
+        public int size() {
+<span class="fc" id="L138">            return heap.size();</span>
+        }
+
+        @Override
+        public boolean empty() {
+<span class="fc" id="L143">            return heap.isEmpty();</span>
+        }
+    }
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

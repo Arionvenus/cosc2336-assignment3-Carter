@@ -1,0 +1,13 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+RapidResponse Dispatch System,edu.epcc.cosc2336.impl,UnitTableImpl,9,245,4,22,3,51,4,18,0,9
+RapidResponse Dispatch System,edu.epcc.cosc2336.impl,RoadNetworkImpl,7,228,10,36,2,44,10,17,0,4
+RapidResponse Dispatch System,edu.epcc.cosc2336.impl,RoadNetworkImpl.Edge,0,9,0,0,0,4,0,1,0,1
+RapidResponse Dispatch System,edu.epcc.cosc2336.impl,NaiveCallQueue,65,0,8,0,14,0,8,0,4,0
+RapidResponse Dispatch System,edu.epcc.cosc2336.impl,CallQueueImpl,5,223,1,21,1,51,1,23,0,13
+RapidResponse Dispatch System,edu.epcc.cosc2336.io,CsvLoader,60,187,6,12,9,48,6,6,0,3
+RapidResponse Dispatch System,edu.epcc.cosc2336.model,Call,10,27,0,0,1,10,1,5,1,5
+RapidResponse Dispatch System,edu.epcc.cosc2336.model,UnitStatus,0,27,0,0,0,5,0,1,0,1
+RapidResponse Dispatch System,edu.epcc.cosc2336.model,Unit,14,28,0,0,2,10,2,5,2,5
+RapidResponse Dispatch System,edu.epcc.cosc2336.model,Route,0,37,0,0,0,10,0,6,0,6
+RapidResponse Dispatch System,edu.epcc.cosc2336,Benchmark,219,0,16,0,41,0,13,0,5,0
+RapidResponse Dispatch System,edu.epcc.cosc2336,Dispatch,14,170,5,21,4,43,6,9,1,1

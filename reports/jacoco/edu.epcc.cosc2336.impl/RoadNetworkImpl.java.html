@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RoadNetworkImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">RapidResponse Dispatch System</a> &gt; <a href="index.source.html" class="el_package">edu.epcc.cosc2336.impl</a> &gt; <span class="el_source">RoadNetworkImpl.java</span></div><h1>RoadNetworkImpl.java</h1><pre class="source lang-java linenums">package edu.epcc.cosc2336.impl;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+
+import edu.epcc.cosc2336.ds.RoadNetwork;
+import edu.epcc.cosc2336.model.Route;
+
+/**
+ * TODO (Part B3): implement a weighted directed graph with Dijkstra's
+ * shortest-path algorithm.
+ *
+ * Representation:
+ *   - Adjacency list. For each node, hold a list of outgoing edges
+ *     (neighbor + weight). A road network with ~500 intersections and
+ *     ~1,400 roads is sparse, so adjacency list beats adjacency matrix.
+ *
+ * addRoad:
+ *   - oneWay == true  : add from -&gt; to only.
+ *   - oneWay == false : add BOTH from -&gt; to AND to -&gt; from.
+ *
+ * shortestPath:
+ *   - Use Dijkstra with a min-priority queue keyed on current distance.
+ *     You can (and should!) reuse your heap work from CallQueueImpl —
+ *     this is the &quot;dependency&quot; question from Part A3.
+ *   - Reconstruct the path from a prev[] array populated during the
+ *     search.
+ *   - Return Route.of(path, totalMinutes) on success.
+ *   - Return Route.unreachable() when dest can't be reached.
+ *   - When src == dest, return Route.of(List.of(src), 0.0).
+ *
+ * Testing hints (Part C1):
+ *   - A one-way road must NOT be traversable backward.
+ *   - An unreachable destination must return Route.unreachable().
+*   - src == dest must return a path of length 1 and time 0.
+ *   - Build a small hand-checked graph (the rubric specifically asks for
+ *     a 6-node graph with a known shortest path).
+ */
+<span class="fc" id="L40">public class RoadNetworkImpl implements RoadNetwork {</span>
+<span class="fc" id="L41">    private final ArrayList&lt;ArrayList&lt;Edge&gt;&gt; adjacency =</span>
+            new ArrayList&lt;&gt;();
+
+    private static class Edge {
+        final int to;
+        final double minutes;
+
+<span class="fc" id="L48">        Edge(int to, double minutes) {</span>
+<span class="fc" id="L49">            this.to = to;</span>
+<span class="fc" id="L50">            this.minutes = minutes;</span>
+<span class="fc" id="L51">        }</span>
+    }
+
+    private void ensureNode(int node) {
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        while (adjacency.size() &lt;= node) {</span>
+<span class="fc" id="L56">            adjacency.add(new ArrayList&lt;&gt;());</span>
+        }
+<span class="fc" id="L58">    }</span>
+
+    @Override
+    public void addRoad(int from, int to, double minutes,
+                        boolean oneWay) {
+<span class="pc bpc" id="L63" title="3 of 6 branches missed.">        if (from &lt; 0 || to &lt; 0 ||</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            minutes &lt; 0 || !Double.isFinite(minutes)) {</span>
+<span class="nc" id="L65">            throw new IllegalArgumentException(&quot;Invalid road&quot;);</span>
+        }
+
+<span class="fc" id="L68">        ensureNode(Math.max(from, to));</span>
+
+<span class="fc" id="L70">        adjacency.get(from).add(new Edge(to, minutes));</span>
+
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (!oneWay) {</span>
+<span class="fc" id="L73">            adjacency.get(to).add(new Edge(from, minutes));</span>
+        }
+<span class="fc" id="L75">    }</span>
+
+    @Override
+    public Route shortestPath(int src, int dest) {
+<span class="fc" id="L79">        int n = adjacency.size();</span>
+
+<span class="pc bpc" id="L81" title="4 of 8 branches missed.">        if (src &lt; 0 || dest &lt; 0 || src &gt;= n || dest &gt;= n) {</span>
+<span class="nc" id="L82">            return Route.unreachable();</span>
+        }
+
+<span class="fc" id="L85">        double[] distance = new double[n];</span>
+<span class="fc" id="L86">        int[] previous = new int[n];</span>
+<span class="fc" id="L87">        boolean[] visited = new boolean[n];</span>
+
+<span class="fc" id="L89">        Arrays.fill(distance, Double.POSITIVE_INFINITY);</span>
+<span class="fc" id="L90">        Arrays.fill(previous, -1);</span>
+
+<span class="fc" id="L92">        distance[src] = 0;</span>
+
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L95">            int current = -1;</span>
+
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L98" title="All 6 branches covered.">                if (!visited[j] &amp;&amp;</span>
+                    (current == -1 ||
+                    distance[j] &lt; distance[current])) {
+<span class="fc" id="L101">                    current = j;</span>
+                }
+            }
+
+<span class="pc bpc" id="L105" title="1 of 4 branches missed.">            if (current == -1 ||</span>
+                distance[current] == Double.POSITIVE_INFINITY) {
+<span class="fc" id="L107">                break;</span>
+            }
+
+<span class="fc" id="L110">            visited[current] = true;</span>
+
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            if (current == dest) {</span>
+<span class="fc" id="L113">                break;</span>
+            }
+
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            for (Edge edge : adjacency.get(current)) {</span>
+<span class="fc" id="L117">                double newDistance =</span>
+                        distance[current] + edge.minutes;
+
+<span class="fc bfc" id="L120" title="All 4 branches covered.">                if (!visited[edge.to] &amp;&amp;</span>
+                    newDistance &lt; distance[edge.to]) {
+<span class="fc" id="L122">                    distance[edge.to] = newDistance;</span>
+<span class="fc" id="L123">                    previous[edge.to] = current;</span>
+                }
+<span class="fc" id="L125">            }</span>
+        }
+
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (distance[dest] == Double.POSITIVE_INFINITY) {</span>
+<span class="fc" id="L129">            return Route.unreachable();</span>
+        }
+
+<span class="fc" id="L132">        ArrayList&lt;Integer&gt; path = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (int node = dest; node != -1;</span>
+<span class="fc" id="L135">            node = previous[node]) {</span>
+<span class="fc" id="L136">            path.add(node);</span>
+        }
+
+<span class="fc" id="L139">        Collections.reverse(path);</span>
+
+<span class="fc" id="L141">        return Route.of(path, distance[dest]);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
