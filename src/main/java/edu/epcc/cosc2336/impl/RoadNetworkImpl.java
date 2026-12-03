@@ -29,7 +29,7 @@ import edu.epcc.cosc2336.model.Route;
  * Testing hints (Part C1):
  *   - A one-way road must NOT be traversable backward.
  *   - An unreachable destination must return Route.unreachable().
- *   - src == dest must return a path of length 1 and time 0.
+*   - src == dest must return a path of length 1 and time 0.
  *   - Build a small hand-checked graph (the rubric specifically asks for
  *     a 6-node graph with a known shortest path).
  */
