@@ -97,4 +97,47 @@ A GitHub Actions workflow (`.github/workflows/ci.yml`) runs `mvn clean verify` o
 
 ## AI assistant disclosure
 
-If you used an AI assistant on any part of this lab, note what you used it for here and be prepared to explain every line of code during an optional walkthrough.
+ChatGPT/OpenAI was used throughout this project to assist
+with understanding data structures, planning implementations,
+generating Java code, and troubleshooting errors.
+
+Before implementation, I reviewed the logic behind binary
+max-heaps, hash tables, separate chaining, weighted directed
+graphs, and Dijkstra's algorithm.
+
+ChatGPT provided implementation code for CallQueueImpl,
+UnitTableImpl, and RoadNetworkImpl. I entered the code into
+my project and compiled it using Maven.
+
+## Static Analysis - SpotBugs
+
+SpotBugs initially reported one EI_EXPOSE_REP warning
+in Route.java at line 35. The getPath() method was
+flagged for potentially exposing its internal list.
+
+The method was updated to return List.copyOf(path)
+to explicitly preserve immutability.
+
+## Debugger Demonstration
+
+I used the VS Code debugger to set a breakpoint inside
+the siftUp() method of CallQueueImpl.java.
+
+I inspected the heap and the current index using the
+Variables panel. The heap contained three calls with
+severity levels of 5, 3, and 2.
+
+I observed that the highest-priority call was stored
+at index 0, confirming that the heap property was
+maintained at this stage of execution.
+
+## Benchmark Analysis
+
+I tested logarithmic scale on both axes so that the 
+heap's much smaller runtimes remain visible.
+
+The binary max-heap took 19.86 ms to process 100,000 calls
+thats pretty good.
+The naive ArrayList took approximately 22.36 seconds. The heap was 
+signigcantlt faster (almost 1126 time faster at the largest 
+input size)

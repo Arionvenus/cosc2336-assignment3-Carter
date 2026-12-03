@@ -1,0 +1,3 @@
+Comparing files DATA\expected_output.txt and ACTUAL_OUTPUT.TXT
+FC: no differences encountered
+
