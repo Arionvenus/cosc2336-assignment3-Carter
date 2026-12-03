@@ -1,5 +1,7 @@
 package edu.epcc.cosc2336.impl;
 
+import java.util.ArrayList;
+
 import edu.epcc.cosc2336.ds.UnitTable;
 import edu.epcc.cosc2336.model.Unit;
 import edu.epcc.cosc2336.model.UnitStatus;
@@ -31,33 +33,107 @@ import edu.epcc.cosc2336.model.UnitStatus;
  */
 public class UnitTableImpl implements UnitTable {
 
+    private int capacity = 16;
+    private int size = 0;
+
+    private ArrayList<ArrayList<Unit>> buckets = new ArrayList<>();
+
+    public UnitTableImpl() {
+        for (int i = 0; i < capacity; i++) {
+            buckets.add(new ArrayList<>());
+        }
+    }
+
+    private int hash(String id) {
+        return Math.floorMod(id.hashCode(), capacity);
+    }
+
+    private void resize() {
+        ArrayList<ArrayList<Unit>> oldBuckets = buckets;
+
+        capacity *= 2;
+        buckets = new ArrayList<>();
+
+        for (int i = 0; i < capacity; i++) {
+            buckets.add(new ArrayList<>());
+        }
+
+        for (ArrayList<Unit> bucket : oldBuckets) {
+            for (Unit unit : bucket) {
+                int index = hash(unit.getId());
+                buckets.get(index).add(unit);
+            }
+        }
+    }
+
     @Override
     public void insert(String id, Unit unit) {
-        throw new UnsupportedOperationException("TODO: implement insert");
+        int index = hash(id);
+        ArrayList<Unit> bucket = buckets.get(index);
+
+        for (int i = 0; i < bucket.size(); i++) {
+            if (bucket.get(i).getId().equals(id)) {
+                bucket.set(i, unit);
+                return;
+            }
+        }
+
+        bucket.add(unit);
+        size++;
+
+        if (loadFactor() > 0.75) {
+            resize();
+        }
     }
 
     @Override
     public Unit find(String id) {
-        throw new UnsupportedOperationException("TODO: implement find");
+        int index = hash(id);
+
+        for (Unit unit : buckets.get(index)) {
+            if (unit.getId().equals(id)) {
+                return unit;
+            }
+        }
+
+        return null;
     }
 
     @Override
     public void updateStatus(String id, UnitStatus status) {
-        throw new UnsupportedOperationException("TODO: implement updateStatus");
+        Unit unit = find(id);
+
+        if (unit != null) {
+            unit.setStatus(status);
+        }
     }
 
     @Override
     public void remove(String id) {
-        throw new UnsupportedOperationException("TODO: implement remove");
+        ArrayList<Unit> bucket = buckets.get(hash(id));
+
+        for (int i = 0; i < bucket.size(); i++) {
+            if (bucket.get(i).getId().equals(id)) {
+                bucket.remove(i);
+                size--;
+                return;
+            }
+        }
     }
 
     @Override
     public double loadFactor() {
-        throw new UnsupportedOperationException("TODO: implement loadFactor");
+        return (double) size / capacity;
     }
 
     @Override
     public Iterable<Unit> all() {
-        throw new UnsupportedOperationException("TODO: implement all");
+        ArrayList<Unit> units = new ArrayList<>();
+
+        for (ArrayList<Unit> bucket : buckets) {
+            units.addAll(bucket);
+        }
+
+        return units;
     }
 }
