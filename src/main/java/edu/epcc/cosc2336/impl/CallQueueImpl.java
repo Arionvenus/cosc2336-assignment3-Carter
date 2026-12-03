@@ -1,5 +1,8 @@
 package edu.epcc.cosc2336.impl;
 
+import java.util.ArrayList;
+import java.util.NoSuchElementException;
+
 import edu.epcc.cosc2336.ds.CallQueue;
 import edu.epcc.cosc2336.model.Call;
 
@@ -30,29 +33,113 @@ import edu.epcc.cosc2336.model.Call;
  *     non-increasing in priority.
  */
 public class CallQueueImpl implements CallQueue {
+    private final ArrayList<Call> heap = new ArrayList<>();
+    private int parent(int i) {
+            return (i - 1) / 2;
+        }
 
-    @Override
-    public void push(Call call) {
-        throw new UnsupportedOperationException("TODO: implement push");
-    }
+        private int left(int i) {
+            return 2 * i + 1;
+        }
 
-    @Override
-    public Call pop() {
-        throw new UnsupportedOperationException("TODO: implement pop");
-    }
+        private int right(int i) {
+            return 2 * i + 2;
+        }
 
-    @Override
-    public Call peek() {
-        throw new UnsupportedOperationException("TODO: implement peek");
-    }
+        private void swap(int i, int j) {
+            Call temp = heap.get(i);
+            heap.set(i, heap.get(j));
+            heap.set(j, temp);
+        }
 
-    @Override
-    public int size() {
-        throw new UnsupportedOperationException("TODO: implement size");
-    }
+        private int compare(Call a, Call b) {
+            int severity = Integer.compare(a.getSeverity(), b.getSeverity());
 
-    @Override
-    public boolean empty() {
-        throw new UnsupportedOperationException("TODO: implement empty");
+            if (severity != 0) {
+                return severity;
+            }
+
+            return b.getArrivalTime().compareTo(a.getArrivalTime());
+        }
+
+        private void siftUp(int i) {
+            while (i > 0) {
+                int p = parent(i);
+
+                if (compare(heap.get(i), heap.get(p)) <= 0) {
+                    break;
+                }
+
+                swap(i, p);
+                i = p;
+            }
+        }
+
+        private void siftDown(int i) {
+            while (true) {
+                int l = left(i);
+                int r = right(i);
+                int largest = i;
+
+                if (l < heap.size() &&
+                    compare(heap.get(l), heap.get(largest)) > 0) {
+                    largest = l;
+                }
+
+                if (r < heap.size() &&
+                    compare(heap.get(r), heap.get(largest)) > 0) {
+                    largest = r;
+                }
+
+                if (largest == i) {
+                    break;
+                }
+
+                swap(i, largest);
+                i = largest;
+            }
+        }
+
+        @Override
+        public void push(Call call) {
+            heap.add(call);
+            siftUp(heap.size() - 1);
+        }
+        
+        @Override
+        public Call pop() {
+            if (empty()) {
+                throw new NoSuchElementException("Queue is empty");
+            }
+
+            Call highest = heap.get(0);
+            Call last = heap.remove(heap.size() - 1);
+
+            if (!empty()) {
+                heap.set(0, last);
+                siftDown(0);
+            }
+
+            return highest;
+        }
+
+        @Override
+        public Call peek() {
+            if (empty()) {
+                throw new NoSuchElementException("Queue is empty");
+            }
+
+                return heap.get(0);
+        }
+
+
+        @Override
+        public int size() {
+            return heap.size();
+        }
+
+        @Override
+        public boolean empty() {
+            return heap.isEmpty();
+        }
     }
-}
