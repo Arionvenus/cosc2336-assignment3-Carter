@@ -79,7 +79,7 @@ public class Dispatch {
                     }
                 }
             }
-            if (bestUnit == null) {
+            if (bestUnit == null || bestRoute== null) {
                 System.out.println("CALL=" + call.getId()
                         + " UNIT=NONE ROUTE= TIME=");
                 continue;
