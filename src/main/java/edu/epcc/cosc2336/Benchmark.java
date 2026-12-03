@@ -1,7 +1,7 @@
 package edu.epcc.cosc2336;
 
 import java.util.Arrays;
-import java.util.Random;
+import java.util.SplittableRandom;
 
 import edu.epcc.cosc2336.impl.CallQueueImpl;
 import edu.epcc.cosc2336.impl.NaiveCallQueue;
@@ -10,7 +10,7 @@ import edu.epcc.cosc2336.model.Call;
 public class Benchmark {
 
     private static Call[] generateCalls(int n) {
-        Random random = new Random(42);
+        SplittableRandom random = new SplittableRandom(42);
         Call[] calls = new Call[n];
 
         for (int i = 0; i < n; i++) {

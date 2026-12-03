@@ -141,3 +141,20 @@ thats pretty good.
 The naive ArrayList took approximately 22.36 seconds. The heap was 
 signigcantlt faster (almost 1126 time faster at the largest 
 input size)
+
+## Final SpotBugs Analysis
+
+During the final static analysis, SpotBugs identified
+a DMI_RANDOM_USED_ONLY_ONCE warning in Benchmark.java.
+
+To resolve this warning, Random was replaced with
+SplittableRandom while maintaining a fixed seed for
+reproducibility.
+
+After making this correction, I executed SpotBugs
+again and reported:
+
+- Total bugs: 0
+- Errors: 0
+- Warnings: 0
+- BUILD SUCCESS
