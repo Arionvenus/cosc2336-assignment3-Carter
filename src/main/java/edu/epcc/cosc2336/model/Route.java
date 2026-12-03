@@ -32,7 +32,7 @@ public final class Route {
         return new Route(Collections.emptyList(), Double.POSITIVE_INFINITY, false);
     }
 
-    public List<Integer> getPath()    { return path; }
+    public List<Integer> getPath()    { return List.copyOf(path); }
     public double getTotalMinutes()   { return totalMinutes; }
     public boolean isReachable()      { return reachable; }
 }
