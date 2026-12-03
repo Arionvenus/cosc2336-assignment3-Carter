@@ -98,3 +98,17 @@ A GitHub Actions workflow (`.github/workflows/ci.yml`) runs `mvn clean verify` o
 ## AI assistant disclosure
 
 If you used an AI assistant on any part of this lab, note what you used it for here and be prepared to explain every line of code during an optional walkthrough.
+
+## AI Assistance
+
+ChatGPT/OpenAI was used throughout this project to assist
+with understanding data structures, planning implementations,
+generating Java code, and troubleshooting errors.
+
+Before implementation, I reviewed the logic behind binary
+max-heaps, hash tables, separate chaining, weighted directed
+graphs, and Dijkstra's algorithm.
+
+ChatGPT provided implementation code for CallQueueImpl,
+UnitTableImpl, and RoadNetworkImpl. I entered the code into
+my project and compiled it using Maven.
